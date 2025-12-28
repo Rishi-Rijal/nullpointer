@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { integer, pgTable, text, uuid, boolean } from "drizzle-orm/pg-core";
+import { integer, pgTable, text, uuid, boolean, index } from "drizzle-orm/pg-core";
 import { problems } from "./problem.schema.js";
 
 export const testCases = pgTable("test_cases", {
@@ -19,10 +19,15 @@ export const testCases = pgTable("test_cases", {
 
     isSample: boolean("is_sample")
         .default(false)
-});
+
+},(table)=>[
+    index("problem_id_idx").on(table.problemId)
+]);
 
 export const testCasesRelations = relations(testCases, ({one})=>({
-    //TODO: will impliment after all the schemas are ready!
-}))
-
+    problem: one(problems, {
+        fields: [testCases.problemId],
+        references: [problems.id]
+    })
+}));
 
