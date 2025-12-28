@@ -1,7 +1,7 @@
 import { relations } from "drizzle-orm";
-import { pgTable, uuid, varchar } from "drizzle-orm/pg-core";
+import { index, pgTable, uuid, varchar } from "drizzle-orm/pg-core";
 import { users } from "./user.schema.js";
-
+import { collectionProblems } from "./collectionProblems.schema.js";
 
 export const collections = pgTable("collections", {
     id: uuid("id")
@@ -14,8 +14,16 @@ export const collections = pgTable("collections", {
 
     name: varchar("name")
         .notNull()
-});
 
-export const collectionsRelations = relations(collections, ({one})=>({
-    //TODO: to impliment later after all the schemas are ready!
+},(table)=>[
+    index("user_id_idx").on(table.userId)
+]);
+
+export const collectionsRelations = relations(collections, ({one, many})=>({
+    problems: many(collectionProblems),
+
+    owner: one(users, {
+        fields: [collections.userId],
+        references: [users.id]
+    })
 }))
