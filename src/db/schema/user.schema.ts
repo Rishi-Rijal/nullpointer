@@ -1,5 +1,9 @@
-import { pgTable, pgEnum, uuid, varchar, text, boolean, integer, timestamp } from "drizzle-orm/pg-core"
+import { pgTable, pgEnum, uuid, varchar, text, boolean, integer, timestamp, index } from "drizzle-orm/pg-core"
 import { relations } from "drizzle-orm"
+import { solutions } from "./solution.schema.js";
+import { collections } from "./collection.schema.js";
+import { problems } from "./problem.schema.js";
+import { submissions } from "./submission.schema.js";
 export const user_role_enum = pgEnum("user_role", ["admin", "moderator", "user"]);
 
 export const users = pgTable("users", {
@@ -7,15 +11,17 @@ export const users = pgTable("users", {
         .defaultRandom()
         .primaryKey(),
 
-    username: varchar("username")
+    username: varchar("username", {length:20})
+        .unique()
         .notNull(),
 
-    email: varchar("email")
+    email: varchar("email", {length:100})
         .unique()
         .notNull(),
 
     role: user_role_enum("role")
-        .default("user"),
+        .default("user")
+        .notNull(),
 
     avatarUrl: text("avatar_url"),
 
@@ -49,9 +55,20 @@ export const users = pgTable("users", {
         .$onUpdate(() => new Date()),
 
     deletedAt: timestamp("deleted_at")
-});
+}, (table)=>[
+    index("email_idx").on(table.email),
+    index("username_idx").on(table.username),
+    index("deleted_at_idx").on(table.deletedAt)
+]
+);
 
 export const usersRelations = relations(users, ({many})=>({
-    // will define later after other schemas
-}))
+    createdSolutions : many(solutions),
+
+    ownedCollections : many(collections),
+
+    postedProblems : many(problems),
+
+    problemSubmissions: many(submissions)
+}));
 
