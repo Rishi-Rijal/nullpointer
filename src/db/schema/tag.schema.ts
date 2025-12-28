@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm"
 import { pgTable, integer, varchar, index } from "drizzle-orm/pg-core";
+import { problemTags } from "./problemTags.schema.js";
 
 
 export const tags = pgTable("tags", {
@@ -14,6 +15,6 @@ export const tags = pgTable("tags", {
     index("name_idx").on(table.name)
 ]);
 
-export const tagsRelations = relations(tags, ({ one }) => ({
-
+export const tagsRelations = relations(tags, ({ many }) => ({
+    problems: many(problemTags)
 }));
