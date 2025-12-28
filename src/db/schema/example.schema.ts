@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { pgTable, uuid, integer, text } from "drizzle-orm/pg-core";
+import { pgTable, uuid, integer, text, index } from "drizzle-orm/pg-core";
 import { problems } from "./problem.schema.js";
 
 
@@ -22,8 +22,14 @@ export const examples = pgTable("examples", {
         .array()
         .notNull()
         .default([])
-});
+
+},(table)=>[
+    index("problem_id_idx").on(table.problemId)
+]);
 
 export const examplesRelations = relations(examples, ({one})=>({
-    //TODO: impliment the relationships after all the shcemas are ready!
-}))
+    problem: one(problems, {
+        fields: [examples.problemId],
+        references: [problems.id]
+    })
+}));
